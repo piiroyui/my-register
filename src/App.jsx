@@ -102,7 +102,7 @@ function Modal({ title, onClose, children, wide }) {
         <div style={{width:40,height:4,background:C.border,borderRadius:99,margin:"0 auto 1.25rem",flexShrink:0}}/>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"1.25rem"}}>
           <h2 style={{color:C.text,fontFamily:"'Nunito',sans-serif",fontSize:"1.1rem",fontWeight:800}}>{title}</h2>
-          <button onClick={onClose} style={{...B,background:C.pinkLL,color:C.pink,width:30,height:30,borderRadius:"50%"}}><Ic.X/></button>
+          <button onClick={onClose} style={{...B,background:C.pinkLL,color:C.pink,width:30,height:30,borderRadius:"50%",fontSize:"1rem"}}>✕</button>
         </div>
         {children}
       </div>
@@ -222,7 +222,7 @@ function ItemForm({ initial={}, onSave, onCancel }) {
       <div>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:".5rem"}}>
           <span style={{color:C.textSub,fontSize:".78rem",fontWeight:700}}>✦ オプション・バリアント</span>
-          <button onClick={addVariant} style={{...B,background:C.pinkLL,color:C.pink,border:"none",borderRadius:"1rem",padding:"4px 12px",fontSize:".75rem",gap:3,fontWeight:700}}><Ic.Plus/>追加</button>
+          <button onClick={addVariant} style={{...B,background:C.pinkLL,color:C.pink,border:"none",borderRadius:"1rem",padding:"4px 12px",fontSize:".75rem",gap:3,fontWeight:700}}>➕ 追加</button>
         </div>
         {variants.map(v=>(
           <div key={v.id} style={{background:C.bgSoft,border:`1.5px solid ${C.border}`,borderRadius:"1rem",padding:".7rem",marginBottom:".5rem"}}>
@@ -231,16 +231,16 @@ function ItemForm({ initial={}, onSave, onCancel }) {
               <button onClick={()=>updateVariant(v.id,"required",!v.required)} style={{...B,padding:"4px 10px",borderRadius:"1rem",fontSize:".72rem",fontWeight:700,background:v.required?C.pinkLL:"#f0f0f0",color:v.required?C.pink:C.textSub,border:"none"}}>
                 {v.required?"必須":"任意"}
               </button>
-              <button onClick={()=>removeVariant(v.id)} style={{...B,background:"#ffe0e8",color:"#ff6b8a",width:26,height:26,borderRadius:"50%"}}><Ic.X/></button>
+              <button onClick={()=>removeVariant(v.id)} style={{...B,background:"#ffe0e8",color:"#ff6b8a",width:26,height:26,borderRadius:"50%",fontSize:".9rem"}}>✕</button>
             </div>
             {v.options.map(o=>(
               <div key={o.id} style={{display:"flex",gap:".4rem",marginBottom:".3rem",alignItems:"center"}}>
                 <input value={o.name} onChange={e=>updateOption(v.id,o.id,"name",e.target.value)} placeholder="S" style={{...inp,flex:2,padding:".35rem .6rem",fontSize:".82rem"}}/>
                 <input type="number" value={o.priceAdj} onChange={e=>updateOption(v.id,o.id,"priceAdj",Number(e.target.value))} style={{...inp,flex:1,padding:".35rem .6rem",fontSize:".82rem"}} placeholder="+0"/>
-                <button onClick={()=>removeOption(v.id,o.id)} style={{...B,background:"#ffe0e8",color:"#ff6b8a",width:24,height:24,borderRadius:"50%",flexShrink:0}}><Ic.X/></button>
+                <button onClick={()=>removeOption(v.id,o.id)} style={{...B,background:"#ffe0e8",color:"#ff6b8a",width:24,height:24,borderRadius:"50%",flexShrink:0,fontSize:".9rem"}}>✕</button>
               </div>
             ))}
-            <button onClick={()=>addOption(v.id)} style={{...B,width:"100%",background:"#fff",border:`1.5px dashed ${C.pinkL}`,color:C.pinkL,borderRadius:".75rem",padding:"5px",fontSize:".78rem",gap:3,marginTop:".25rem",fontWeight:700}}><Ic.Plus/>選択肢を追加</button>
+            <button onClick={()=>addOption(v.id)} style={{...B,width:"100%",background:"#fff",border:`1.5px dashed ${C.pinkL}`,color:C.pinkL,borderRadius:".75rem",padding:"5px",fontSize:".78rem",gap:3,marginTop:".25rem",fontWeight:700}}>➕ 選択肢を追加</button>
           </div>
         ))}
       </div>
@@ -311,12 +311,12 @@ function SettingsModal({ items, setItems, payments, setPayments, onClose }) {
                         {item.variants?.length>0&&<span style={{color:C.lavender,fontSize:".72rem",fontWeight:600}}>オプション{item.variants.length}件</span>}
                       </div>
                     </div>
-                    <button onClick={()=>setEditItem(item)} style={{...B,background:C.pinkLL,color:C.pink,width:28,height:28,borderRadius:"50%"}}><Ic.Edit/></button>
-                    <button onClick={()=>setItems(p=>p.filter(i=>i.id!==item.id))} style={{...B,background:"#ffe4e4",color:"#ff6060",width:28,height:28,borderRadius:"50%"}}><Ic.Trash/></button>
+                    <button onClick={()=>setEditItem(item)} style={{...B,background:C.pinkLL,color:C.pink,width:32,height:32,borderRadius:"50%",fontSize:"1rem"}}>✏️</button>
+                    <button onClick={()=>setItems(p=>p.filter(i=>i.id!==item.id))} style={{...B,background:"#ffe4e4",color:"#ff6060",width:32,height:32,borderRadius:"50%",fontSize:"1rem"}}>🗑️</button>
                   </div>
                 ))}
               </div>
-              <button onClick={()=>setAddingItem(true)} style={{...B,width:"100%",background:C.pinkLL,border:`2px dashed ${C.pinkL}`,color:C.pink,borderRadius:"1rem",padding:".65rem",fontSize:".9rem",gap:4,fontWeight:700}}><Ic.Plus/>商品を追加</button>
+              <button onClick={()=>setAddingItem(true)} style={{...B,width:"100%",background:C.pinkLL,border:`2px dashed ${C.pinkL}`,color:C.pink,borderRadius:"1rem",padding:".65rem",fontSize:".9rem",gap:4,fontWeight:700}}>➕ 商品を追加</button>
             </>
           )}
         </div>
@@ -342,12 +342,12 @@ function SettingsModal({ items, setItems, payments, setPayments, onClose }) {
                   <div key={p.id} style={{display:"flex",alignItems:"center",gap:".65rem",background:C.bgSoft,borderRadius:"1rem",padding:".6rem .85rem",border:`1.5px solid ${C.border}`}}>
                     <span style={{fontSize:"1.25rem"}}>{p.icon}</span>
                     <span style={{flex:1,color:C.text,fontSize:".88rem",fontWeight:700}}>{p.name}</span>
-                    <button onClick={()=>{setEditPayment(p);setPayName(p.name);setPayIcon(p.icon);}} style={{...B,background:C.pinkLL,color:C.pink,width:28,height:28,borderRadius:"50%"}}><Ic.Edit/></button>
-                    <button onClick={()=>setPayments(p2=>p2.filter(x=>x.id!==p.id))} style={{...B,background:"#ffe4e4",color:"#ff6060",width:28,height:28,borderRadius:"50%"}}><Ic.Trash/></button>
+                    <button onClick={()=>{setEditPayment(p);setPayName(p.name);setPayIcon(p.icon);}} style={{...B,background:C.pinkLL,color:C.pink,width:32,height:32,borderRadius:"50%",fontSize:"1rem"}}>✏️</button>
+                    <button onClick={()=>setPayments(p2=>p2.filter(x=>x.id!==p.id))} style={{...B,background:"#ffe4e4",color:"#ff6060",width:32,height:32,borderRadius:"50%",fontSize:"1rem"}}>🗑️</button>
                   </div>
                 ))}
               </div>
-              <button onClick={()=>setAddingPayment(true)} style={{...B,width:"100%",background:C.pinkLL,border:`2px dashed ${C.pinkL}`,color:C.pink,borderRadius:"1rem",padding:".65rem",fontSize:".9rem",gap:4,fontWeight:700}}><Ic.Plus/>決済方法を追加</button>
+              <button onClick={()=>setAddingPayment(true)} style={{...B,width:"100%",background:C.pinkLL,border:`2px dashed ${C.pinkL}`,color:C.pink,borderRadius:"1rem",padding:".65rem",fontSize:".9rem",gap:4,fontWeight:700}}>➕ 決済方法を追加</button>
             </>
           )}
         </div>
@@ -677,10 +677,10 @@ function CashDrawer({ onClose }) {
                 <span style={{ fontSize:"1.1rem" }}>{d.emoji}</span>
                 <span style={{ flex:1, color:C.text, fontWeight:700, fontSize:".9rem" }}>{d.label}</span>
                 <div style={{ display:"flex", alignItems:"center", gap:".5rem" }}>
-                  <button onClick={() => update(d.value, -1)} style={{ ...B, background:C.pinkLL, color:C.pink, borderRadius:"50%", width:28, height:28 }}><Ic.Minus /></button>
+                  <button onClick={() => update(d.value, -1)} style={{ ...B, background:C.pinkLL, color:C.pink, borderRadius:"50%", width:28, height:28, fontSize:"1rem" }}>－</button>
                   <input type="number" value={counts[d.value] || 0} onChange={e => setCount(d.value, e.target.value)}
                     style={{ width:44, textAlign:"center", background:C.bgSoft, border:`1.5px solid ${C.border}`, borderRadius:".5rem", color:C.text, fontWeight:800, fontSize:".95rem", padding:".25rem", fontFamily:"'Nunito',sans-serif" }} />
-                  <button onClick={() => update(d.value, 1)} style={{ ...B, background:C.pinkLL, color:C.pink, borderRadius:"50%", width:28, height:28 }}><Ic.Plus /></button>
+                  <button onClick={() => update(d.value, 1)} style={{ ...B, background:C.pinkLL, color:C.pink, borderRadius:"50%", width:28, height:28, fontSize:"1rem" }}>＋</button>
                 </div>
                 <span style={{ color:C.textMid, fontSize:".82rem", fontWeight:700, minWidth:"5rem", textAlign:"right" }}>
                   {fmt(d.value * (counts[d.value] || 0))}
@@ -699,10 +699,10 @@ function CashDrawer({ onClose }) {
                 <span style={{ fontSize:"1.1rem" }}>{d.emoji}</span>
                 <span style={{ flex:1, color:C.text, fontWeight:700, fontSize:".9rem" }}>{d.label}</span>
                 <div style={{ display:"flex", alignItems:"center", gap:".5rem" }}>
-                  <button onClick={() => update(d.value, -1)} style={{ ...B, background:C.pinkLL, color:C.pink, borderRadius:"50%", width:28, height:28 }}><Ic.Minus /></button>
+                  <button onClick={() => update(d.value, -1)} style={{ ...B, background:C.pinkLL, color:C.pink, borderRadius:"50%", width:28, height:28, fontSize:"1rem" }}>－</button>
                   <input type="number" value={counts[d.value] || 0} onChange={e => setCount(d.value, e.target.value)}
                     style={{ width:44, textAlign:"center", background:C.bgSoft, border:`1.5px solid ${C.border}`, borderRadius:".5rem", color:C.text, fontWeight:800, fontSize:".95rem", padding:".25rem", fontFamily:"'Nunito',sans-serif" }} />
-                  <button onClick={() => update(d.value, 1)} style={{ ...B, background:C.pinkLL, color:C.pink, borderRadius:"50%", width:28, height:28 }}><Ic.Plus /></button>
+                  <button onClick={() => update(d.value, 1)} style={{ ...B, background:C.pinkLL, color:C.pink, borderRadius:"50%", width:28, height:28, fontSize:"1rem" }}>＋</button>
                 </div>
                 <span style={{ color:C.textMid, fontSize:".82rem", fontWeight:700, minWidth:"5rem", textAlign:"right" }}>
                   {fmt(d.value * (counts[d.value] || 0))}
@@ -758,7 +758,7 @@ function CashDrawer({ onClose }) {
           {snapHistory.length > 0 && (
             <button onClick={() => { setSnapHistory([]); LS.set("reg_cash_snaps", []); }}
               style={{ ...B, width:"100%", background:"#ffe4e4", color:"#e05050", borderRadius:"1rem", padding:".6rem", fontSize:".82rem", fontWeight:700, gap:4 }}>
-              <Ic.Trash /> 記録を全削除
+              🗑️ 記録を全削除
             </button>
           )}
         </div>
@@ -790,9 +790,9 @@ function CheckoutScreen({ cartItems, adjustQty, payments, onComplete }) {
               {item.variantLabel&&<div style={{color:C.textSub,fontSize:".72rem"}}>{item.variantLabel}</div>}
             </div>
             <div style={{display:"flex",alignItems:"center",gap:".4rem"}}>
-              <button onClick={()=>adjustQty(i,-1)} style={{...B,background:C.pinkLL,color:C.pink,borderRadius:"50%",width:24,height:24}}><Ic.Minus/></button>
+              <button onClick={()=>adjustQty(i,-1)} style={{...B,background:C.pinkLL,color:C.pink,borderRadius:"50%",width:24,height:24,fontSize:".9rem"}}>－</button>
               <span style={{color:C.text,fontWeight:800,minWidth:"1.2rem",textAlign:"center",fontSize:".9rem"}}>{item.qty}</span>
-              <button onClick={()=>adjustQty(i,1)} style={{...B,background:C.pinkLL,color:C.pink,borderRadius:"50%",width:24,height:24}}><Ic.Plus/></button>
+              <button onClick={()=>adjustQty(i,1)} style={{...B,background:C.pinkLL,color:C.pink,borderRadius:"50%",width:24,height:24,fontSize:".9rem"}}>＋</button>
             </div>
             <span style={{color:C.pink,fontWeight:800,minWidth:"4.5rem",textAlign:"right",fontSize:".88rem"}}>{fmt(item.unitPrice*item.qty)}</span>
           </div>
@@ -847,7 +847,7 @@ function CheckoutScreen({ cartItems, adjustQty, payments, onComplete }) {
         style={{...B,width:"100%",background:selectedPayment?C.pinkGrad:"#f0e8ec",color:selectedPayment?"#fff":C.textSub,
           borderRadius:"1.5rem",padding:"1rem",fontSize:"1.05rem",fontWeight:900,
           boxShadow:selectedPayment?"0 6px 20px rgba(255,107,157,.45)":"none",gap:".5rem"}}>
-        <Ic.Check/> 会計を確定する
+        ✅ 会計を確定する
       </button>
     </div>
   );
@@ -948,7 +948,7 @@ export default function App() {
       {/* ── HEADER ── */}
       <header style={{background:"#fff",borderBottom:`1.5px solid ${C.border}`,padding:".75rem 1rem",display:"flex",alignItems:"center",gap:".6rem",position:"sticky",top:0,zIndex:50,height:headerH,boxShadow:"0 2px 16px rgba(255,107,157,.08)"}}>
         {screen==="checkout"&&(
-          <button onClick={()=>setScreen("pos")} style={{...B,background:C.pinkLL,color:C.pink,width:34,height:34,borderRadius:"50%",flexShrink:0}}><Ic.Back/></button>
+          <button onClick={()=>setScreen("pos")} style={{...B,background:C.pinkLL,color:C.pink,width:34,height:34,borderRadius:"50%",flexShrink:0,fontSize:"1.1rem"}}>←</button>
         )}
         <div style={{flex:1,display:"flex",alignItems:"center",gap:".5rem"}}>
           {screen==="pos"&&<span style={{fontSize:"1.3rem"}}>🌸</span>}
@@ -958,9 +958,9 @@ export default function App() {
         </div>
         {screen==="pos"&&(
           <div style={{display:"flex",gap:".4rem"}}>
-            <button onClick={()=>setShowCashDrawer(true)} style={{...B,background:C.pinkLL,color:C.pink,width:34,height:34,borderRadius:"50%"}}>💰</button>
-            <button onClick={()=>setShowReport(true)}  style={{...B,background:C.pinkLL,color:C.pink,width:34,height:34,borderRadius:"50%"}}><Ic.Chart/></button>
-            <button onClick={()=>setShowSettings(true)} style={{...B,background:C.pinkLL,color:C.pink,width:34,height:34,borderRadius:"50%"}}><Ic.Gear/></button>
+            <button onClick={()=>setShowCashDrawer(true)} style={{...B,background:C.pinkLL,color:C.pink,width:34,height:34,borderRadius:"50%",fontSize:"1.1rem"}}>💰</button>
+            <button onClick={()=>setShowReport(true)}  style={{...B,background:C.pinkLL,color:C.pink,width:34,height:34,borderRadius:"50%",fontSize:"1.1rem"}}>📊</button>
+            <button onClick={()=>setShowSettings(true)} style={{...B,background:C.pinkLL,color:C.pink,width:34,height:34,borderRadius:"50%",fontSize:"1.1rem"}}>⚙️</button>
           </div>
         )}
       </header>
@@ -1040,16 +1040,16 @@ export default function App() {
                     <span style={{fontSize:".9rem"}}>{item.emoji}</span>
                     <span style={{color:C.pink,fontSize:".75rem",fontWeight:700}}>×{item.qty}</span>
                     <div style={{display:"flex",flexDirection:"column",gap:1}}>
-                      <button onClick={()=>adjustCartQty(i,-1)} style={{...B,background:"#fff",color:C.pink,borderRadius:"3px",width:14,height:14}}><Ic.Minus/></button>
-                      <button onClick={()=>adjustCartQty(i, 1)} style={{...B,background:"#fff",color:C.pink,borderRadius:"3px",width:14,height:14}}><Ic.Plus/></button>
+                      <button onClick={()=>adjustCartQty(i,-1)} style={{...B,background:"#fff",color:C.pink,borderRadius:"3px",width:14,height:14,fontSize:".7rem"}}>－</button>
+                      <button onClick={()=>adjustCartQty(i, 1)} style={{...B,background:"#fff",color:C.pink,borderRadius:"3px",width:14,height:14,fontSize:".7rem"}}>＋</button>
                     </div>
                   </div>
                 ))}
               </div>
-              <button onClick={()=>setCart([])} style={{...B,background:"#ffe4e4",color:"#ff6060",width:32,height:32,borderRadius:"50%",flexShrink:0}}><Ic.Trash/></button>
+              <button onClick={()=>setCart([])} style={{...B,background:"#ffe4e4",color:"#ff6060",width:32,height:32,borderRadius:"50%",flexShrink:0,fontSize:"1rem"}}>🗑️</button>
               <button className="pill-btn" onClick={()=>setScreen("checkout")}
                 style={{...B,flexShrink:0,background:C.pinkGrad,color:"#fff",borderRadius:"1.25rem",padding:".6rem 1rem",fontWeight:900,fontSize:".9rem",gap:".4rem",boxShadow:"0 4px 16px rgba(255,107,157,.4)"}}>
-                <Ic.Cart/>{fmt(cartTotal)}
+                🛒 {fmt(cartTotal)}
               </button>
             </div>
           )}
