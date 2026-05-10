@@ -1,9 +1,38 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 
 // ── LocalStorage ──────────────────────────────────────────────────
 const LS = {
-  get: (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } },
-  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  get: (k, fb) => {
+    try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }
+    catch { return fb; }
+  },
+  set: (k, v) => {
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+      return true;
+    } catch(e) {
+      // 容量オーバーの場合、画像データを除いて再試行
+      if(e.name === 'QuotaExceededError') {
+        try {
+          const stripped = JSON.stringify(v, (key, val) => key === 'image' ? null : val);
+          localStorage.setItem(k, stripped);
+          console.warn('LS: 画像データを除いて保存しました');
+        } catch(e2) { console.error('LS保存失敗:', e2); }
+      }
+    }
+  },
+  // 画像を別キーに保存（容量節約）
+  setImage: (itemId, base64) => {
+    try { localStorage.setItem(`reg_img_${itemId}`, base64); return true; }
+    catch { console.warn('画像保存失敗（容量不足）'); return false; }
+  },
+  getImage: (itemId) => {
+    try { return localStorage.getItem(`reg_img_${itemId}`); }
+    catch { return null; }
+  },
+  removeImage: (itemId) => {
+    try { localStorage.removeItem(`reg_img_${itemId}`); } catch {}
+  },
 };
 
 // ── Defaults ──────────────────────────────────────────────────────
@@ -312,7 +341,7 @@ function SettingsModal({ items, setItems, payments, setPayments, onClose }) {
                       </div>
                     </div>
                     <button onClick={()=>setEditItem(item)} style={{...B,background:C.pinkLL,color:C.pink,width:32,height:32,borderRadius:"50%",fontSize:"1rem"}}>✏️</button>
-                    <button onClick={()=>setItems(p=>p.filter(i=>i.id!==item.id))} style={{...B,background:"#ffe4e4",color:"#ff6060",width:32,height:32,borderRadius:"50%",fontSize:"1rem"}}>🗑️</button>
+                    <button onClick={()=>{ LS.removeImage(item.id); setItems(p=>p.filter(i=>i.id!==item.id)); }} style={{...B,background:"#ffe4e4",color:"#ff6060",width:32,height:32,borderRadius:"50%",fontSize:"1rem"}}>🗑️</button>
                   </div>
                 ))}
               </div>
@@ -893,9 +922,32 @@ export default function App() {
   const [completed,     setCompleted]     = useState(null);
   const [catFilter,     setCatFilter]     = useState("ALL");
 
-  const setItems    = v => { const d=typeof v==="function"?v(items):v;    setItemsRaw(d);    LS.set("reg_items_v3",d); };
+  const setItems = v => {
+    const d = typeof v==="function" ? v(items) : v;
+    // 画像を別キーに分離して保存（容量節約）
+    const withoutImages = d.map(item => {
+      if(item.image) {
+        LS.setImage(item.id, item.image);
+        return { ...item, image: `__img_${item.id}` };
+      }
+      return item;
+    });
+    setItemsRaw(d);
+    LS.set("reg_items_v3", withoutImages);
+  };
   const setPayments = v => { const d=typeof v==="function"?v(payments):v; setPaymentsRaw(d); LS.set("reg_payments_v3",d); };
   const setHistory  = v => { const d=typeof v==="function"?v(history):v;  setHistoryRaw(d);  LS.set("reg_history_v3",d); };
+
+  // 起動時に画像を復元
+  useEffect(() => {
+    setItemsRaw(prev => prev.map(item => {
+      if(item.image && item.image.startsWith('__img_')) {
+        const img = LS.getImage(item.id);
+        return { ...item, image: img || null };
+      }
+      return item;
+    }));
+  }, []);
 
   const categories = ["ALL",...Array.from(new Set(items.filter(i=>i.category).map(i=>i.category)))];
   const visibleItems = catFilter==="ALL" ? items : items.filter(i=>i.category===catFilter);
