@@ -163,15 +163,21 @@ function VariantModal({ item, onConfirm, onClose }) {
             <div style={{display:"flex",flexWrap:"wrap",gap:".4rem"}}>
               {v.options.map(o=>{
                 const sel = selected[v.id]?.id===o.id;
+                const soldOut = o.stock !== null && o.stock !== undefined && o.stock === 0;
                 return (
-                  <button key={o.id} className="pill-btn" onClick={()=>setSelected(p=>({...p,[v.id]:o}))}
+                  <button key={o.id} className="pill-btn" onClick={()=>{ if(soldOut) return; setSelected(p=>({...p,[v.id]:o})); }}
+                    disabled={soldOut}
                     style={{...B, padding:".45rem 1rem", borderRadius:"2rem", fontSize:".85rem", fontWeight:700,
-                      background: sel ? C.pinkGrad : C.bgSoft,
-                      color: sel ? "#fff" : C.textMid,
+                      background: soldOut ? "#f0e8ec" : sel ? C.pinkGrad : C.bgSoft,
+                      color: soldOut ? C.textSub : sel ? "#fff" : C.textMid,
                       border: sel ? "none" : `1.5px solid ${C.border}`,
                       boxShadow: sel ? "0 3px 12px rgba(255,107,157,.35)" : "none",
+                      opacity: soldOut ? .5 : 1, cursor: soldOut ? "not-allowed" : "pointer",
                     }}>
-                    {o.name}{o.priceAdj!==0&&<span style={{marginLeft:4,opacity:.8}}>{o.priceAdj>0?"+":""}{fmt(o.priceAdj)}</span>}
+                    {o.name}
+                    {o.priceAdj!==0&&<span style={{marginLeft:4,opacity:.8}}>{o.priceAdj>0?"+":""}{fmt(o.priceAdj)}</span>}
+                    {soldOut && <span style={{marginLeft:4,fontSize:".7rem"}}>売切</span>}
+                    {!soldOut && o.stock!==null && o.stock!==undefined && o.stock<=3 && <span style={{marginLeft:4,fontSize:".7rem",color:sel?"rgba(255,255,255,.8)":"#e8a020"}}>残{o.stock}</span>}
                   </button>
                 );
               })}
@@ -238,13 +244,41 @@ function ItemForm({ initial={}, onSave, onCancel }) {
 
       {/* 在庫 */}
       <div style={{background:C.bgSoft,border:`1.5px solid ${C.border}`,borderRadius:"1rem",padding:".75rem"}}>
-        <div style={{display:"flex",alignItems:"center",gap:".6rem",marginBottom:trackStock?".6rem":0}}>
+        <div style={{display:"flex",alignItems:"center",gap:".6rem",marginBottom:trackStock?".75rem":0}}>
           <button onClick={()=>setTrackStock(p=>!p)} style={{...B,width:22,height:22,borderRadius:"6px",background:trackStock?C.pinkGrad:"transparent",border:`2px solid ${trackStock?C.pink:C.border}`,flexShrink:0,boxShadow:trackStock?"0 2px 8px rgba(255,107,157,.3)":"none"}}>
             {trackStock&&<span style={{color:"#fff",fontSize:".72rem",fontWeight:900}}>✓</span>}
           </button>
           <span style={{color:C.textMid,fontSize:".83rem",fontWeight:700}}>📦 在庫管理する</span>
         </div>
-        {trackStock&&<div><span style={lbl}>在庫数</span><input type="number" value={stock??0} onChange={e=>setStock(Number(e.target.value))} min={0} style={inp}/></div>}
+        {trackStock&&(
+          <div style={{display:"flex",flexDirection:"column",gap:".5rem"}}>
+            {/* バリアントがある場合はオプションごとに在庫設定 */}
+            {variants.length>0 ? (
+              <div>
+                <span style={{...lbl,marginBottom:".4rem"}}>オプションごとの在庫</span>
+                {variants.map(v=>(
+                  <div key={v.id} style={{marginBottom:".5rem"}}>
+                    <div style={{color:C.textSub,fontSize:".72rem",fontWeight:700,marginBottom:".3rem"}}>{v.label}</div>
+                    <div style={{display:"flex",flexDirection:"column",gap:".3rem"}}>
+                      {v.options.map(o=>(
+                        <div key={o.id} style={{display:"flex",alignItems:"center",gap:".5rem"}}>
+                          <span style={{color:C.textMid,fontSize:".83rem",fontWeight:600,minWidth:40}}>{o.name}</span>
+                          <input type="number" value={o.stock??""} min={0} placeholder="∞"
+                            onChange={e=>updateOption(v.id,o.id,"stock",e.target.value===""?null:Number(e.target.value))}
+                            style={{...inp,flex:1,padding:".35rem .6rem",fontSize:".85rem"}}/>
+                          <span style={{color:C.textSub,fontSize:".75rem"}}>個</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+                <div style={{color:C.textSub,fontSize:".7rem",marginTop:".25rem"}}>空欄は在庫無制限</div>
+              </div>
+            ) : (
+              <div><span style={lbl}>在庫数</span><input type="number" value={stock??0} onChange={e=>setStock(Number(e.target.value))} min={0} style={inp}/></div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* バリアント */}
@@ -385,16 +419,63 @@ function SettingsModal({ items, setItems, payments, setPayments, onClose }) {
   );
 }
 
+// ── 取り消し確認つき取引カード ────────────────────────────────────
+function CancelableRecord({ h, cancelRecord }) {
+  const [confirming, setConfirming] = useState(false);
+  return (
+    <div style={{background:h.cancelled?"#f8f4f6":"#fff",border:`1.5px solid ${h.cancelled?C.border:"#f5d0e0"}`,borderRadius:"1.25rem",padding:".8rem 1rem",opacity:h.cancelled?.6:1}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:".4rem",gap:".5rem"}}>
+        <div>
+          <span style={{color:h.cancelled?C.textSub:C.text,fontWeight:800,fontSize:".95rem",textDecoration:h.cancelled?"line-through":"none"}}>{fmt(h.total)}</span>
+          {h.cancelled&&<span style={{marginLeft:6,background:"#ffe4e4",color:"#e05050",fontSize:".68rem",fontWeight:700,borderRadius:"1rem",padding:"1px 7px"}}>取消済</span>}
+        </div>
+        <span style={{color:C.textSub,fontSize:".72rem",flexShrink:0}}>{new Date(h.date).toLocaleString("ja-JP")}</span>
+      </div>
+      <div style={{color:C.textSub,fontSize:".75rem",marginBottom:".4rem"}}>{h.paymentIcon} {h.paymentName}</div>
+      <div style={{display:"flex",flexDirection:"column",gap:2,marginBottom:".5rem"}}>
+        {h.items.map((it,i)=>(
+          <div key={i} style={{display:"flex",justifyContent:"space-between",fontSize:".78rem"}}>
+            <span style={{color:C.textMid}}>{it.emoji} {it.name}{it.variantLabel?` (${it.variantLabel})`:""} ×{it.qty}</span>
+            <span style={{color:C.pink,fontWeight:700}}>{fmt((it.unitPrice||0)*it.qty)}</span>
+          </div>
+        ))}
+      </div>
+      {!h.cancelled&&!confirming&&(
+        <button onClick={()=>setConfirming(true)}
+          style={{...B,width:"100%",background:"#fff0f0",border:"1px solid #ffb3b3",color:"#e05050",borderRadius:".75rem",padding:".45rem",fontSize:".78rem",fontWeight:700,gap:4}}>
+          🔄 この会計を取り消す
+        </button>
+      )}
+      {!h.cancelled&&confirming&&(
+        <div style={{background:"#fff0f0",border:"1px solid #ffb3b3",borderRadius:".75rem",padding:".6rem .75rem"}}>
+          <div style={{color:"#e05050",fontSize:".8rem",fontWeight:700,marginBottom:".5rem",textAlign:"center"}}>本当に取り消しますか？</div>
+          <div style={{display:"flex",gap:".5rem"}}>
+            <button onClick={()=>setConfirming(false)}
+              style={{...B,flex:1,background:C.bgSoft,border:`1px solid ${C.border}`,color:C.textSub,borderRadius:".6rem",padding:".4rem",fontSize:".8rem",fontWeight:700}}>
+              やめる
+            </button>
+            <button onClick={()=>{ cancelRecord(h.id); setConfirming(false); }}
+              style={{...B,flex:1,background:"#e05050",color:"#fff",borderRadius:".6rem",padding:".4rem",fontSize:".8rem",fontWeight:700}}>
+              取り消す
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Sales Report ──────────────────────────────────────────────────
-function SalesReport({ history, onClose }) {
+function SalesReport({ history, cancelRecord, onClose }) {
   const [mode, setMode]         = useState("day");   // day | range | all
   const [targetDate, setTargetDate] = useState(today());
   const [rangeFrom, setRangeFrom]   = useState(new Date().toISOString().slice(0,10));
   const [rangeTo,   setRangeTo]     = useState(new Date().toISOString().slice(0,10));
   const [innerTab,  setInnerTab]    = useState("summary"); // summary | transactions
 
-  // フィルタリング
+  // フィルタリング（取り消し済みを除外）
   const filtered = history.filter(h => {
+    if(h.cancelled) return false;
     const d = new Date(h.date);
     if (mode === "day")   return d.toLocaleDateString("ja-JP") === targetDate;
     if (mode === "range") {
@@ -590,21 +671,7 @@ function SalesReport({ history, onClose }) {
           {innerTab==="transactions"&&(
             <div style={{display:"flex",flexDirection:"column",gap:".45rem"}}>
               {[...filtered].reverse().map(h=>(
-                <div key={h.id} style={{background:"#fff",border:`1.5px solid ${C.border}`,borderRadius:"1.25rem",padding:".8rem 1rem"}}>
-                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:".4rem"}}>
-                    <span style={{color:C.text,fontWeight:800,fontSize:".95rem"}}>{fmt(h.total)}</span>
-                    <span style={{color:C.textSub,fontSize:".72rem"}}>{new Date(h.date).toLocaleString("ja-JP")}</span>
-                  </div>
-                  <div style={{color:C.textSub,fontSize:".75rem",marginBottom:".4rem"}}>{h.paymentIcon} {h.paymentName}</div>
-                  <div style={{display:"flex",flexDirection:"column",gap:2}}>
-                    {h.items.map((it,i)=>(
-                      <div key={i} style={{display:"flex",justifyContent:"space-between",fontSize:".78rem"}}>
-                        <span style={{color:C.textMid}}>{it.emoji} {it.name}{it.variantLabel?` (${it.variantLabel})`:""} ×{it.qty}</span>
-                        <span style={{color:C.pink,fontWeight:700}}>{fmt((it.unitPrice||0)*it.qty)}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                <CancelableRecord key={h.id} h={h} cancelRecord={cancelRecord}/>
               ))}
             </div>
           )}
@@ -977,12 +1044,64 @@ export default function App() {
 
   const completeCheckout = (paymentId,total) => {
     const p = payments.find(x=>x.id===paymentId);
-    setItems(prev=>prev.map(item=>{ const e=cart.find(c=>c.id===item.id); if(!e||item.stock===null)return item; return {...item,stock:Math.max(0,item.stock-e.qty)}; }));
-    const record = { id:uid(),date:Date.now(),total,paymentName:p.name,paymentIcon:p.icon,
-      items:cart.map(c=>({name:c.name,emoji:c.emoji,qty:c.qty,unitPrice:c.unitPrice,variantLabel:c.variantLabel||"",image:c.image||null})) };
+    // 在庫を減らす（バリアントごと対応）
+    setItems(prev=>prev.map(item=>{
+      const cartEntries = cart.filter(c=>c.id===item.id);
+      if(cartEntries.length===0) return item;
+      // バリアントなし：item.stockを減らす
+      if(!item.variants||item.variants.length===0) {
+        if(item.stock===null) return item;
+        const totalQty = cartEntries.reduce((s,c)=>s+c.qty,0);
+        return {...item, stock:Math.max(0,item.stock-totalQty)};
+      }
+      // バリアントあり：各optionのstockを減らす
+      const newVariants = item.variants.map(v=>{
+        const newOptions = v.options.map(o=>{
+          const matched = cartEntries.filter(c=>c.variantSelections&&Object.values(c.variantSelections).some(sel=>sel.id===o.id));
+          if(matched.length===0||o.stock===null||o.stock===undefined) return o;
+          const qty = matched.reduce((s,c)=>s+c.qty,0);
+          return {...o, stock:Math.max(0,o.stock-qty)};
+        });
+        return {...v, options:newOptions};
+      });
+      return {...item, variants:newVariants};
+    }));
+    const record = {
+      id:uid(), date:Date.now(), total,
+      paymentName:p.name, paymentIcon:p.icon,
+      cancelled:false,
+      items:cart.map(c=>({name:c.name,emoji:c.emoji,qty:c.qty,unitPrice:c.unitPrice,variantLabel:c.variantLabel||"",image:c.image||null,itemId:c.id,variantSelections:c.variantSelections||{}}))
+    };
     setHistory(prev=>[...prev,record]);
     setCompleted({total,paymentName:p.name,paymentIcon:p.icon});
     setScreen("complete");
+  };
+
+  // 会計取り消し
+  const cancelRecord = (recordId) => {
+    const record = history.find(h=>h.id===recordId);
+    if(!record||record.cancelled) return;
+    // 在庫を戻す
+    setItems(prev=>prev.map(item=>{
+      const cartEntries = record.items.filter(c=>c.itemId===item.id);
+      if(cartEntries.length===0) return item;
+      if(!item.variants||item.variants.length===0) {
+        if(item.stock===null) return item;
+        const totalQty = cartEntries.reduce((s,c)=>s+c.qty,0);
+        return {...item, stock:item.stock+totalQty};
+      }
+      const newVariants = item.variants.map(v=>{
+        const newOptions = v.options.map(o=>{
+          const matched = cartEntries.filter(c=>c.variantSelections&&Object.values(c.variantSelections).some(sel=>sel.id===o.id));
+          if(matched.length===0||o.stock===null||o.stock===undefined) return o;
+          const qty = matched.reduce((s,c)=>s+c.qty,0);
+          return {...o, stock:o.stock+qty};
+        });
+        return {...v, options:newOptions};
+      });
+      return {...item, variants:newVariants};
+    }));
+    setHistory(prev=>prev.map(h=>h.id===recordId?{...h,cancelled:true}:h));
   };
 
   const nextOrder = () => { setCart([]); setCompleted(null); setScreen("pos"); };
@@ -1116,7 +1235,7 @@ export default function App() {
       {/* ── MODALS ── */}
       {variantTarget&&<VariantModal item={variantTarget} onConfirm={(item,sel,up)=>addToCart(item,sel,up)} onClose={()=>setVariantTarget(null)}/>}
       {showSettings&&<SettingsModal items={items} setItems={setItems} payments={payments} setPayments={setPayments} onClose={()=>setShowSettings(false)}/>}
-      {showReport&&<SalesReport history={history} onClose={()=>setShowReport(false)}/>}
+      {showReport&&<SalesReport history={history} cancelRecord={cancelRecord} onClose={()=>setShowReport(false)}/>}
       {showCashDrawer&&<CashDrawer onClose={()=>setShowCashDrawer(false)}/>}
 
       {/* ── COMPLETED ── */}
