@@ -37,14 +37,62 @@ const LS = {
 
 // ── Defaults ──────────────────────────────────────────────────────
 const DEFAULT_ITEMS = [
-  { id:"i1", name:"カフェラテ", price:550, emoji:"☕", category:"ドリンク", image:null, stock:null,
-    variants:[{ id:"v1", label:"サイズ", required:true, options:[{id:"o1",name:"S",priceAdj:0},{id:"o2",name:"M",priceAdj:50},{id:"o3",name:"L",priceAdj:100}] }] },
-  { id:"i2", name:"アメリカーノ", price:450, emoji:"🖤", category:"ドリンク", image:null, stock:null, variants:[] },
-  { id:"i3", name:"抹茶ラテ", price:600, emoji:"🍵", category:"ドリンク", image:null, stock:null,
-    variants:[{ id:"v2", label:"温度", required:true, options:[{id:"o4",name:"HOT",priceAdj:0},{id:"o5",name:"ICE",priceAdj:0}] }] },
-  { id:"i4", name:"クロワッサン", price:280, emoji:"🥐", category:"フード", image:null, stock:20, variants:[] },
-  { id:"i5", name:"チーズケーキ", price:480, emoji:"🍰", category:"フード", image:null, stock:8, variants:[] },
-  { id:"i6", name:"スコーン", price:320, emoji:"🫐", category:"フード", image:null, stock:12, variants:[] },
+  { id:"i1", name:"FACE T", price:4500, emoji:"👕", category:"", image:null, stock:null,
+    variants:[{ id:"v1", label:"サイズ", required:true, options:[
+      {id:"o1",name:"M",priceAdj:0,stock:1},
+      {id:"o2",name:"L",priceAdj:0,stock:1},
+      {id:"o3",name:"XL",priceAdj:0,stock:1},
+    ]}] },
+  { id:"i2", name:"FACE ロンT", price:5500, emoji:"👕", category:"", image:null, stock:null,
+    variants:[{ id:"v2", label:"サイズ", required:true, options:[
+      {id:"o4",name:"L",priceAdj:0,stock:2},
+      {id:"o5",name:"XL",priceAdj:0,stock:1},
+    ]}] },
+  { id:"i3", name:"FACE BABY SUIT", price:3000, emoji:"👶", category:"", image:null, stock:1, variants:[] },
+  { id:"i4", name:"IKAROS T", price:4500, emoji:"👕", category:"", image:null, stock:null,
+    variants:[{ id:"v3", label:"サイズ", required:true, options:[
+      {id:"o6",name:"M",priceAdj:0,stock:3},
+      {id:"o7",name:"L",priceAdj:0,stock:2},
+      {id:"o8",name:"XL",priceAdj:0,stock:3},
+    ]}] },
+  { id:"i5", name:"IKAROS ロンT", price:5500, emoji:"👕", category:"", image:null, stock:null,
+    variants:[{ id:"v4", label:"サイズ", required:true, options:[
+      {id:"o9",name:"L",priceAdj:0,stock:2},
+      {id:"o10",name:"XL",priceAdj:0,stock:2},
+    ]}] },
+  { id:"i6", name:"BOX LOGO", price:3000, emoji:"📦", category:"", image:null, stock:null,
+    variants:[{ id:"v5", label:"カラー/サイズ", required:true, options:[
+      {id:"o11",name:"黒-M",priceAdj:0,stock:1},
+      {id:"o12",name:"茶-M",priceAdj:0,stock:1},
+      {id:"o13",name:"茶-L",priceAdj:0,stock:1},
+      {id:"o14",name:"茶-XL",priceAdj:0,stock:1},
+      {id:"o15",name:"白-M",priceAdj:0,stock:1},
+      {id:"o16",name:"白-XL",priceAdj:0,stock:1},
+    ]}] },
+  { id:"i7", name:"MIRROR'S T", price:4000, emoji:"👕", category:"", image:null, stock:null,
+    variants:[{ id:"v6", label:"サイズ", required:true, options:[
+      {id:"o17",name:"M",priceAdj:0,stock:1},
+      {id:"o18",name:"L",priceAdj:0,stock:1},
+      {id:"o19",name:"XL",priceAdj:0,stock:1},
+    ]}] },
+  { id:"i8", name:"CAP", price:3500, emoji:"🧢", category:"", image:null, stock:5, variants:[] },
+  { id:"i9", name:"KIDCORE TEE", price:4500, emoji:"👕", category:"", image:null, stock:null,
+    variants:[{ id:"v7", label:"カラー/サイズ", required:true, options:[
+      {id:"o20",name:"白-M",priceAdj:0,stock:2},
+      {id:"o21",name:"白-L",priceAdj:0,stock:6},
+      {id:"o22",name:"白-XL",priceAdj:0,stock:5},
+      {id:"o23",name:"黒-M",priceAdj:0,stock:2},
+      {id:"o24",name:"黒-L",priceAdj:0,stock:6},
+      {id:"o25",name:"黒-XL",priceAdj:0,stock:5},
+    ]}] },
+  { id:"i10", name:"ステッカー", price:500, emoji:"🏷️", category:"", image:null, stock:50, variants:[] },
+  { id:"i11", name:"アクキー", price:500, emoji:"🔑", category:"", image:null, stock:28, variants:[] },
+  { id:"i12", name:"loveisover!", price:2750, emoji:"💿", category:"", image:null, stock:11, variants:[] },
+  { id:"i13", name:"ライナーノーツ", price:1200, emoji:"📓", category:"", image:null, stock:31, variants:[] },
+  { id:"i14", name:"total feedback", price:2000, emoji:"💿", category:"", image:null, stock:1, variants:[] },
+  { id:"i15", name:"KIDCORE", price:3000, emoji:"💿", category:"", image:null, stock:54, variants:[] },
+  { id:"i16", name:"LP loveisover!", price:6600, emoji:"💿", category:"", image:null, stock:10, variants:[] },
+  { id:"i17", name:"カセット", price:2000, emoji:"📼", category:"", image:null, stock:10, variants:[] },
 ];
 const DEFAULT_PAYMENTS = [
   { id:"p1", name:"現金", icon:"💴" },
@@ -380,6 +428,7 @@ function SettingsModal({ items, setItems, payments, setPayments, onClose }) {
                 ))}
               </div>
               <button onClick={()=>setAddingItem(true)} style={{...B,width:"100%",background:C.pinkLL,border:`2px dashed ${C.pinkL}`,color:C.pink,borderRadius:"1rem",padding:".65rem",fontSize:".9rem",gap:4,fontWeight:700}}>➕ 商品を追加</button>
+              <UpdateMasterButton setItems={setItems}/>
             </>
           )}
         </div>
@@ -419,7 +468,55 @@ function SettingsModal({ items, setItems, payments, setPayments, onClose }) {
   );
 }
 
-// ── 取り消し確認つき取引カード ────────────────────────────────────
+// ── 商品マスタ最新版更新ボタン ─────────────────────────────────────
+function UpdateMasterButton({ setItems }) {
+  const [confirming, setConfirming] = useState(false);
+  const [done, setDone] = useState(false);
+
+  const handleUpdate = () => {
+    setItems(DEFAULT_ITEMS);
+    setConfirming(false);
+    setDone(true);
+    setTimeout(()=>setDone(false), 2000);
+  };
+
+  if(done) {
+    return (
+      <div style={{...B,width:"100%",background:"#e8f8ee",border:"1px solid #b3f0c8",color:"#3a9a5a",borderRadius:"1rem",padding:".65rem",fontSize:".9rem",fontWeight:700,marginTop:".5rem"}}>
+        ✅ 最新版に更新しました！
+      </div>
+    );
+  }
+
+  if(confirming) {
+    return (
+      <div style={{background:"#fff8e8",border:"1px solid #ffd97d",borderRadius:"1rem",padding:".75rem",marginTop:".5rem"}}>
+        <div style={{color:"#b8860a",fontSize:".82rem",fontWeight:700,marginBottom:".5rem",textAlign:"center"}}>
+          商品リストを最新版に置き換えます。<br/>追加・編集した内容は失われます。
+        </div>
+        <div style={{display:"flex",gap:".5rem"}}>
+          <button onClick={()=>setConfirming(false)}
+            style={{...B,flex:1,background:"#fff",border:`1px solid ${C.border}`,color:C.textSub,borderRadius:".75rem",padding:".5rem",fontSize:".85rem",fontWeight:700}}>
+            やめる
+          </button>
+          <button onClick={handleUpdate}
+            style={{...B,flex:1,background:"#e8a820",color:"#fff",borderRadius:".75rem",padding:".5rem",fontSize:".85rem",fontWeight:700}}>
+            更新する
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <button onClick={()=>setConfirming(true)}
+      style={{...B,width:"100%",background:"#fff8e8",border:`2px dashed #ffd97d`,color:"#b8860a",borderRadius:"1rem",padding:".65rem",fontSize:".88rem",gap:4,fontWeight:700,marginTop:".5rem"}}>
+      🔄 商品マスタを最新版に更新
+    </button>
+  );
+}
+
+// ── 商品マスタ最新版更新ボタン終わり ────────────────────────────────
 function CancelableRecord({ h, cancelRecord }) {
   const [confirming, setConfirming] = useState(false);
   return (
@@ -1019,8 +1116,18 @@ export default function App() {
   const categories = ["ALL",...Array.from(new Set(items.filter(i=>i.category).map(i=>i.category)))];
   const visibleItems = catFilter==="ALL" ? items : items.filter(i=>i.category===catFilter);
 
+  // バリアントがある場合は全オプションの在庫が0のときだけSOLD OUT
+  const isSoldOut = (item) => {
+    if(item.variants && item.variants.length > 0) {
+      return item.variants.every(v =>
+        v.options.every(o => o.stock !== null && o.stock !== undefined && o.stock === 0)
+      );
+    }
+    return item.stock === 0;
+  };
+
   const handleItemTap = item => {
-    if(item.stock===0) return;
+    if(isSoldOut(item)) return;
     if(item.variants?.length>0){ setVariantTarget(item); return; }
     addToCart(item,{},item.price);
   };
@@ -1106,8 +1213,11 @@ export default function App() {
 
   const nextOrder = () => { setCart([]); setCompleted(null); setScreen("pos"); };
 
-  const lowStock  = items.filter(i=>i.stock!==null&&i.stock<=3&&i.stock>0);
-  const outOfStock= items.filter(i=>i.stock===0);
+  const lowStock  = items.filter(i => {
+    if(i.variants && i.variants.length > 0) return false; // バリアントありは別管理
+    return i.stock !== null && i.stock <= 3 && i.stock > 0;
+  });
+  const outOfStock= items.filter(i => isSoldOut(i) && (i.stock !== null || (i.variants && i.variants.length > 0)));
 
   const headerH = 60;
   const alertH  = (outOfStock.length+lowStock.length)>0 ? 38 : 0;
@@ -1165,7 +1275,7 @@ export default function App() {
           <div style={{flex:1,overflowY:"auto",padding:".75rem .85rem",display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(130px,1fr))",gap:".6rem",alignContent:"start"}}>
             {visibleItems.map((item,i)=>{
               const inCart = cart.filter(c=>c.id===item.id).reduce((s,c)=>s+c.qty,0);
-              const soldOut = item.stock===0;
+              const soldOut = isSoldOut(item);
               return (
                 <button key={item.id} className="icard" onClick={()=>handleItemTap(item)} disabled={soldOut}
                   style={{...B,flexDirection:"column",
