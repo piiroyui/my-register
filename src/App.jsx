@@ -91,7 +91,7 @@ const DEFAULT_ITEMS = [
   { id:"i13", name:"ライナーノーツ", price:1200, emoji:"📓", category:"", image:null, stock:9, variants:[] },
   { id:"i14", name:"total feedback", price:2000, emoji:"💿", category:"", image:null, stock:5, variants:[] },
   { id:"i15", name:"KIDCORE", price:3000, emoji:"💿", category:"", image:null, stock:37, variants:[] },
-  { id:"i16", name:"LP loveisover!", price:6600, emoji:"💿", category:"", image:null, stock:10, variants:[] },
+  { id:"i16", name:"LP loveisover!", price:6600, emoji:"💿", category:"", image:null, stock:0, variants:[] },
   { id:"i17", name:"カセット", price:2000, emoji:"📼", category:"", image:null, stock:3, variants:[] },
 ];
 const DEFAULT_PAYMENTS = [
