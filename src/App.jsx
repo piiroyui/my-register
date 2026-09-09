@@ -368,21 +368,44 @@ function ItemForm({ initial={}, onSave, onCancel }) {
 }
 
 // ── 在庫一括編集 ─────────────────────────────────────────────────
-function StockBulkEdit({ items, setItems }) {
-  const [edits, setEdits] = useState(() => {
-    const m = {};
-    items.forEach(item => {
-      if (item.variants?.length > 0) {
-        const opts = {};
-        item.variants.forEach(v => v.options.forEach(o => { opts[o.id] = o.stock ?? ""; }));
-        m[item.id] = { type: "variants", opts };
-      } else {
-        m[item.id] = { type: "simple", stock: item.stock ?? "" };
-      }
-    });
-    return m;
+function buildEdits(items) {
+  const m = {};
+  items.forEach(item => {
+    if (item.variants?.length > 0) {
+      const opts = {};
+      item.variants.forEach(v => v.options.forEach(o => { opts[o.id] = o.stock ?? ""; }));
+      m[item.id] = { type: "variants", opts };
+    } else {
+      m[item.id] = { type: "simple", stock: item.stock ?? "" };
+    }
   });
+  return m;
+}
+
+function applyStockMap(items, stock) {
+  return items.map(item => {
+    if (item.variants?.length > 0) {
+      return {
+        ...item,
+        variants: item.variants.map(v => ({
+          ...v,
+          options: v.options.map(o => ({
+            ...o,
+            stock: stock[o.id] !== undefined ? stock[o.id] : o.stock
+          }))
+        }))
+      };
+    }
+    return { ...item, stock: stock[item.id] !== undefined ? stock[item.id] : item.stock };
+  });
+}
+
+function StockBulkEdit({ items, setItems }) {
+  const [edits, setEdits] = useState(() => buildEdits(items));
   const [saved, setSaved] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [importText, setImportText] = useState("");
+  const [importState, setImportState] = useState(null); // null | "ok" | "err"
 
   const setSimple = (itemId, val) =>
     setEdits(p => ({ ...p, [itemId]: { ...p[itemId], stock: val } }));
@@ -404,6 +427,36 @@ function StockBulkEdit({ items, setItems }) {
     }));
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
+  };
+
+  const handleCopy = () => {
+    const stock = {};
+    items.forEach(item => {
+      if (item.variants?.length > 0) {
+        item.variants.forEach(v => v.options.forEach(o => { stock[o.id] = o.stock ?? null; }));
+      } else {
+        stock[item.id] = item.stock ?? null;
+      }
+    });
+    navigator.clipboard.writeText(JSON.stringify(stock)).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
+
+  const handleImport = () => {
+    try {
+      const stock = JSON.parse(importText.trim());
+      const newItems = applyStockMap(items, stock);
+      setItems(newItems);
+      setEdits(buildEdits(newItems));
+      setImportText("");
+      setImportState("ok");
+      setTimeout(() => setImportState(null), 2000);
+    } catch {
+      setImportState("err");
+      setTimeout(() => setImportState(null), 2000);
+    }
   };
 
   return (
@@ -440,10 +493,40 @@ function StockBulkEdit({ items, setItems }) {
           </div>
         );
       })}
+
       <button className="pill-btn" onClick={handleSave}
         style={{ ...B, width:"100%", background: saved ? "linear-gradient(135deg,#7dd4c0,#a8e6d8)" : C.pinkGrad, color:"#fff", borderRadius:"1.25rem", padding:".75rem", fontSize:".95rem", fontWeight:800, boxShadow:"0 4px 14px rgba(255,107,157,.35)", gap:".4rem" }}>
         {saved ? "✅ 保存しました！" : "💾 在庫を一括保存"}
       </button>
+
+      {/* 同期セクション */}
+      <div style={{ display:"flex", alignItems:"center", gap:".5rem", margin:".1rem 0" }}>
+        <div style={{ flex:1, height:1, background:C.border }}/>
+        <span style={{ color:C.textSub, fontSize:".72rem", fontWeight:700 }}>📡 デバイス間で同期</span>
+        <div style={{ flex:1, height:1, background:C.border }}/>
+      </div>
+
+      {/* エクスポート */}
+      <button className="pill-btn" onClick={handleCopy}
+        style={{ ...B, width:"100%", background: copied ? "linear-gradient(135deg,#7dd4c0,#a8e6d8)" : C.lavGrad, color:"#fff", borderRadius:"1.25rem", padding:".7rem", fontSize:".9rem", fontWeight:800, boxShadow:"0 4px 14px rgba(200,168,240,.35)", gap:".4rem" }}>
+        {copied ? "✅ コピーしました！" : "📤 この在庫をコピー"}
+      </button>
+
+      {/* インポート */}
+      <div style={{ background:C.bgSoft, border:`1.5px solid ${C.border}`, borderRadius:"1rem", padding:".75rem" }}>
+        <div style={{ ...lbl, marginBottom:".4rem" }}>📥 在庫コードを貼り付けて読み込む</div>
+        <textarea value={importText} onChange={e => setImportText(e.target.value)}
+          placeholder="他のデバイスからコピーした在庫コードをここに貼り付け…"
+          rows={3}
+          style={{ ...inp, resize:"none", fontSize:".78rem", fontFamily:"monospace", marginBottom:".5rem" }}/>
+        <button className="pill-btn" onClick={handleImport} disabled={!importText.trim()}
+          style={{ ...B, width:"100%", borderRadius:".85rem", padding:".6rem",
+            background: importState==="ok" ? "linear-gradient(135deg,#7dd4c0,#a8e6d8)" : importState==="err" ? "#ffe4e4" : importText.trim() ? "#f0e4ff" : C.bgSoft,
+            color: importState==="err" ? "#e05050" : importText.trim() ? C.lavender : C.textSub,
+            fontWeight:800, fontSize:".88rem", border:`1.5px solid ${importState==="err" ? "#ffb3b3" : C.lavender}` }}>
+          {importState==="ok" ? "✅ 読み込みました！" : importState==="err" ? "❌ コードが正しくありません" : "📥 読み込む"}
+        </button>
+      </div>
     </div>
   );
 }
