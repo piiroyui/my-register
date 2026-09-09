@@ -367,6 +367,87 @@ function ItemForm({ initial={}, onSave, onCancel }) {
   );
 }
 
+// ── 在庫一括編集 ─────────────────────────────────────────────────
+function StockBulkEdit({ items, setItems }) {
+  const [edits, setEdits] = useState(() => {
+    const m = {};
+    items.forEach(item => {
+      if (item.variants?.length > 0) {
+        const opts = {};
+        item.variants.forEach(v => v.options.forEach(o => { opts[o.id] = o.stock ?? ""; }));
+        m[item.id] = { type: "variants", opts };
+      } else {
+        m[item.id] = { type: "simple", stock: item.stock ?? "" };
+      }
+    });
+    return m;
+  });
+  const [saved, setSaved] = useState(false);
+
+  const setSimple = (itemId, val) =>
+    setEdits(p => ({ ...p, [itemId]: { ...p[itemId], stock: val } }));
+  const setOpt = (itemId, optId, val) =>
+    setEdits(p => ({ ...p, [itemId]: { ...p[itemId], opts: { ...p[itemId].opts, [optId]: val } } }));
+
+  const handleSave = () => {
+    setItems(prev => prev.map(item => {
+      const e = edits[item.id];
+      if (!e) return item;
+      if (e.type === "simple") return { ...item, stock: e.stock === "" ? null : Number(e.stock) };
+      return {
+        ...item,
+        variants: item.variants.map(v => ({
+          ...v,
+          options: v.options.map(o => ({ ...o, stock: e.opts[o.id] === "" ? null : Number(e.opts[o.id]) }))
+        }))
+      };
+    }));
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
+  };
+
+  return (
+    <div style={{ display:"flex", flexDirection:"column", gap:".6rem" }}>
+      {items.map(item => {
+        const e = edits[item.id];
+        if (!e) return null;
+        return (
+          <div key={item.id} style={{ background:C.bgSoft, border:`1.5px solid ${C.border}`, borderRadius:"1rem", padding:".65rem .9rem" }}>
+            <div style={{ display:"flex", alignItems:"center", gap:".5rem", marginBottom: e.type==="variants" ? ".55rem" : 0 }}>
+              <span style={{ fontSize:"1.1rem" }}>{item.emoji}</span>
+              <span style={{ flex:1, color:C.text, fontWeight:700, fontSize:".88rem" }}>{item.name}</span>
+              {e.type==="simple" && (
+                <div style={{ display:"flex", alignItems:"center", gap:".35rem" }}>
+                  <input type="number" value={e.stock} min={0} placeholder="∞"
+                    onChange={ev => setSimple(item.id, ev.target.value)}
+                    style={{ ...inp, width:64, padding:".3rem .5rem", fontSize:".9rem", fontWeight:800, textAlign:"center" }} />
+                  <span style={{ color:C.textSub, fontSize:".78rem" }}>個</span>
+                </div>
+              )}
+            </div>
+            {e.type==="variants" && item.variants.map(v => (
+              <div key={v.id} style={{ display:"flex", flexWrap:"wrap", gap:".35rem" }}>
+                {v.options.map(o => (
+                  <div key={o.id} style={{ display:"flex", alignItems:"center", gap:".3rem", background:"#fff", border:`1px solid ${C.border}`, borderRadius:".6rem", padding:".25rem .55rem" }}>
+                    <span style={{ color:C.textMid, fontSize:".8rem", fontWeight:600 }}>{o.name}</span>
+                    <input type="number" value={e.opts[o.id]} min={0} placeholder="∞"
+                      onChange={ev => setOpt(item.id, o.id, ev.target.value)}
+                      style={{ width:42, textAlign:"center", background:"transparent", border:"none", borderBottom:`1.5px solid ${C.pinkL}`, color:C.text, fontWeight:800, fontSize:".88rem", padding:".1rem", fontFamily:"'Nunito',sans-serif", outline:"none" }} />
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        );
+      })}
+      <button className="pill-btn" onClick={handleSave}
+        style={{ ...B, width:"100%", background: saved ? "linear-gradient(135deg,#7dd4c0,#a8e6d8)" : C.pinkGrad, color:"#fff", borderRadius:"1.25rem", padding:".75rem", fontSize:".95rem", fontWeight:800, boxShadow:"0 4px 14px rgba(255,107,157,.35)", gap:".4rem" }}>
+        {saved ? "✅ 保存しました！" : "💾 在庫を一括保存"}
+      </button>
+    </div>
+  );
+}
+
 // ── Settings Modal ────────────────────────────────────────────────
 function SettingsModal({ items, setItems, payments, setPayments, onClose }) {
   const [tab,setTab] = useState("items");
@@ -401,6 +482,7 @@ function SettingsModal({ items, setItems, payments, setPayments, onClose }) {
     <Modal title="⚙️ 設定" onClose={onClose} wide>
       <div style={{display:"flex",gap:".4rem",marginBottom:"1rem",background:C.bgSoft,borderRadius:"1.25rem",padding:"4px"}}>
         {tabBtn("items","🛍️ 商品管理")}
+        {tabBtn("stock","📦 在庫編集")}
         {tabBtn("payments","💳 決済方法")}
       </div>
 
@@ -433,6 +515,8 @@ function SettingsModal({ items, setItems, payments, setPayments, onClose }) {
           )}
         </div>
       )}
+
+      {tab==="stock" && <StockBulkEdit items={items} setItems={setItems}/>}
 
       {tab==="payments" && (
         <div>
